@@ -1,0 +1,11 @@
+# H-02: GPIOD->ODR (0x40020C14) sampled every 250 ms over SWD while running, no transceiver
+# bit12 green, bit13 orange, bit14 red, bit15 blue
+0x40020c14: 00004000
+0x40020c14: 00004000
+0x40020c14: 00005000
+0x40020c14: 00005000
+0x40020c14: 00004000
+0x40020c14: 00004000
+0x40020c14: 00005000
+0x40020c14: 00005000
+# => green toggles every 500 ms (1 Hz blink), red steady on, orange/blue off

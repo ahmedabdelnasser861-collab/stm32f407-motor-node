@@ -1,0 +1,22 @@
+[       0] motor-node fw 0.1.0-stage1 node=1 built Nov  9 2026 14:11:37
+[       0] reset cause: PIN
+[       0] clock: src=HSE sysclk=168000000 pclk1=42000000
+[       1] can: 500000 bit/s presc=6 bs1=11 bs2=2 sjw=1 sp=85.7%
+[       2] can: selftest (silent loopback) PASS
+[       2] can: normal mode, node 1, state READY, heartbeat 0x701 every 100 ms
+[     103] can: error-passive ENTER (tec=128 rec=0)
+[     403] can: tx mailboxes full (no ACK on bus?), dropping id=0x701
+[    1104] can: error-passive ENTER (tec=0 rec=255)
+[    2106] can: error-passive ENTER (tec=0 rec=255)
+[    3107] can: error-passive ENTER (tec=0 rec=255)
+[    4109] can: error-passive ENTER (tec=0 rec=255)
+[    5003] status state=FAULT speed=0 err=0x0c hb_seq=50 cmds=0 bad=0 tec=0 rec=36 lec=5 boff=1341
+[    5111] can: error-passive ENTER (tec=0 rec=255)
+[    6112] can: error-passive ENTER (tec=0 rec=255)
+[    7114] can: error-passive ENTER (tec=0 rec=255)
+[    8115] can: error-passive ENTER (tec=0 rec=255)
+[    9117] can: error-passive ENTER (tec=0 rec=255)
+[   10003] status state=FAULT speed=0 err=0x0c hb_seq=100 cmds=0 bad=0 tec=0 rec=4 lec=5 boff=2709
+[   10119] can: error-passive ENTER (tec=0 rec=255)
+[   11120] can: error-passive ENTER (tec=0 rec=255)
+[   12122] can: error-passive ENTER (tec=0 rec=255)

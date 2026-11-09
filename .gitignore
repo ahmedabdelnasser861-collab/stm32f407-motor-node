@@ -1,0 +1,5 @@
+.pio/
+.vscode/
+swo/
+*.swo.bin
+__pycache__/
