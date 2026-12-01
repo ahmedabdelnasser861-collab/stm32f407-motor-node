@@ -1,7 +1,4 @@
-#include "swo_log.h"
-
-#include <stdarg.h>
-#include <stdio.h>
+#include "swo.h"
 
 #include "stm32f4xx_hal.h"
 
@@ -31,33 +28,9 @@ void swo_init(uint32_t traceclk_hz, uint32_t swo_baud)
     ITM->TER = 1u;                             /* stimulus port 0 only */
 }
 
-static void swo_write(const char *s, int len)
+void swo_write(const char *s, size_t len)
 {
-    for (int i = 0; i < len; i++) {
+    for (size_t i = 0; i < len; i++) {
         (void)ITM_SendChar((uint32_t)(uint8_t)s[i]);
     }
-}
-
-void swo_log(const char *fmt, ...)
-{
-    char buf[192];
-    int n = snprintf(buf, sizeof(buf), "[%8lu] ", (unsigned long)HAL_GetTick());
-    if (n < 0) {
-        return;
-    }
-
-    va_list ap;
-    va_start(ap, fmt);
-    int m = vsnprintf(buf + n, sizeof(buf) - (size_t)n - 1u, fmt, ap);
-    va_end(ap);
-    if (m < 0) {
-        m = 0;
-    }
-
-    int len = n + m;
-    if (len > (int)sizeof(buf) - 2) {
-        len = (int)sizeof(buf) - 2; /* truncated */
-    }
-    buf[len++] = '\n';
-    swo_write(buf, len);
 }

@@ -166,6 +166,15 @@ void canp_node_heartbeat(canp_node_t *n, uint32_t uptime_ms, canp_frame_t *out)
     n->hb_seq++;
 }
 
+void canp_node_status(const canp_node_t *n, int32_t actual_rpm, canp_frame_t *out)
+{
+    memset(out, 0, sizeof(*out));
+    out->id = canp_make_id(CANP_BASE_STATUS, n->node_id);
+    out->dlc = CANP_DLC_STATUS;
+    canp_put_u32(&out->data[0], (uint32_t)n->speed_rpm);
+    canp_put_u32(&out->data[4], (uint32_t)actual_rpm);
+}
+
 /* ---- bxCAN bit timing --------------------------------------------------- */
 bool canp_bit_timing(uint32_t pclk_hz, uint32_t bitrate, uint16_t target_permille,
                      canp_bit_timing_t *out)

@@ -1,0 +1,32 @@
+[       1] motor-node fw 0.2.0-rtos node=1 FreeRTOS V10.3.1
+[       1] reset cause: PIN
+[       1] clock: src=HSE sysclk=168000000 pclk1=42000000 fpu=on
+[       2] can: 500000 bit/s presc=6 bs1=11 bs2=2 sjw=1 sp=85.7%
+[       3] can: selftest (silent loopback) PASS
+[       3] can: normal mode, node 1, heartbeat 0x701 + status 0x281 every 100 ms
+[       5] rtos: 6 tasks created, heap free 18960 of 32768 bytes, starting scheduler
+[     106] can: error-passive ENTER (tec=128 rec=0)
+[     116] can: bus-off +3 (total 3) -> FAULT
+[     216] can: tx mailboxes full (no ACK on bus?), dropping id=0x281
+[    1116] can: bus-off +274 (total 277) -> FAULT
+[    1126] can: error-passive ENTER (tec=136 rec=0)
+[    2116] can: bus-off +273 (total 550) -> FAULT
+[    2146] can: error-passive ENTER (tec=152 rec=0)
+[    3116] can: bus-off +274 (total 824) -> FAULT
+[    3166] can: error-passive ENTER (tec=176 rec=0)
+[    3206] debug: fault 2 -> configASSERT(0) in heartbeat task
+[    3226] FATAL assert failed src/app.c:240
+[       1] motor-node fw 0.2.0-rtos node=1 FreeRTOS V10.3.1
+[       1] reset cause: PIN IWDG
+[       1] clock: src=HSE sysclk=168000000 pclk1=42000000 fpu=on
+[       2] can: 500000 bit/s presc=6 bs1=11 bs2=2 sjw=1 sp=85.7%
+[       3] can: selftest (silent loopback) PASS
+[       3] can: normal mode, node 1, heartbeat 0x701 + status 0x281 every 100 ms
+[       5] rtos: 6 tasks created, heap free 18960 of 32768 bytes, starting scheduler
+[     106] can: error-passive ENTER (tec=136 rec=0)
+[     116] can: bus-off +3 (total 3) -> FAULT
+[     216] can: tx mailboxes full (no ACK on bus?), dropping id=0x281
+[    1116] can: bus-off +274 (total 277) -> FAULT
+[    1126] can: error-passive ENTER (tec=144 rec=0)
+[    2116] can: bus-off +273 (total 550) -> FAULT
+[    2146] can: error-passive ENTER (tec=152 rec=0)

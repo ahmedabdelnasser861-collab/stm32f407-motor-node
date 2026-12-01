@@ -8,6 +8,8 @@
  *   0x200 + node  CMD        host -> node   DLC 6
  *   0x180 + node  ACK        node -> host   DLC 6
  *   0x700 + node  HEARTBEAT  node -> host   DLC 8, every CANP_HEARTBEAT_PERIOD_MS
+ *   0x280 + node  STATUS     node -> host   DLC 8, with every heartbeat:
+ *                 [0..3] setpoint rpm (int32), [4..7] actual rpm (int32)
  *
  * All multi-byte fields are little-endian.
  */
@@ -25,6 +27,7 @@ extern "C" {
 #define CANP_BASE_CMD        0x200u
 #define CANP_BASE_ACK        0x180u
 #define CANP_BASE_HEARTBEAT  0x700u
+#define CANP_BASE_STATUS     0x280u
 
 #define CANP_NODE_ID_MIN     1u
 #define CANP_NODE_ID_MAX     127u
@@ -34,6 +37,7 @@ extern "C" {
 #define CANP_DLC_CMD         6u
 #define CANP_DLC_ACK         6u
 #define CANP_DLC_HEARTBEAT   8u
+#define CANP_DLC_STATUS      8u
 
 /* Stage 1 only stores the setpoint; the limit is enforced here already. */
 #define CANP_SPEED_LIMIT_RPM 6000
@@ -116,6 +120,9 @@ bool canp_node_handle(canp_node_t *n, const canp_frame_t *rx, canp_frame_t *repl
 
 /* Build the next heartbeat frame and advance hb_seq. */
 void canp_node_heartbeat(canp_node_t *n, uint32_t uptime_ms, canp_frame_t *out);
+
+/* Build the STATUS frame: setpoint from the node, actual speed from the motor. */
+void canp_node_status(const canp_node_t *n, int32_t actual_rpm, canp_frame_t *out);
 
 /* ---- bxCAN bit timing --------------------------------------------------- */
 typedef struct {

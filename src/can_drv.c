@@ -5,6 +5,10 @@
 #include "board.h"
 
 static CAN_HandleTypeDef hcan1;
+static QueueHandle_t irq_rx_queue;
+static TaskHandle_t irq_tx_task;
+static volatile uint32_t rx_dropped;
+static volatile uint32_t bus_off_irqs;
 
 void HAL_CAN_MspInit(CAN_HandleTypeDef *h)
 {
@@ -101,6 +105,80 @@ bool can_drv_recv(canp_frame_t *f)
     f->dlc = (uint8_t)(h.DLC > 8u ? 8u : h.DLC);
     return true;
 }
+
+bool can_drv_tx_free(void)
+{
+    return HAL_CAN_GetTxMailboxesFreeLevel(&hcan1) > 0u;
+}
+
+bool can_drv_start_irq(QueueHandle_t rx_queue, TaskHandle_t tx_task)
+{
+    irq_rx_queue = rx_queue;
+    irq_tx_task = tx_task;
+    HAL_NVIC_SetPriority(CAN1_RX0_IRQn, CAN_IRQ_PRIORITY, 0u);
+    HAL_NVIC_SetPriority(CAN1_TX_IRQn, CAN_IRQ_PRIORITY, 0u);
+    HAL_NVIC_SetPriority(CAN1_SCE_IRQn, CAN_IRQ_PRIORITY, 0u);
+    HAL_NVIC_EnableIRQ(CAN1_RX0_IRQn);
+    HAL_NVIC_EnableIRQ(CAN1_TX_IRQn);
+    HAL_NVIC_EnableIRQ(CAN1_SCE_IRQn);
+    /* bus-off is counted in the status-change interrupt: entries can be only
+     * ~3.6 ms apart, too fast for a 10 ms polling task to see each one */
+    return HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING |
+                                                    CAN_IT_TX_MAILBOX_EMPTY | CAN_IT_BUSOFF |
+                                                    CAN_IT_ERROR) == HAL_OK;
+}
+
+uint32_t can_drv_rx_dropped(void)
+{
+    return rx_dropped;
+}
+
+uint32_t can_drv_bus_off_count(void)
+{
+    return bus_off_irqs;
+}
+
+/* ---- interrupt side ----------------------------------------------------- */
+void CAN1_RX0_IRQHandler(void) { HAL_CAN_IRQHandler(&hcan1); }
+void CAN1_TX_IRQHandler(void) { HAL_CAN_IRQHandler(&hcan1); }
+void CAN1_SCE_IRQHandler(void) { HAL_CAN_IRQHandler(&hcan1); }
+
+void HAL_CAN_ErrorCallback(CAN_HandleTypeDef *h)
+{
+    if (h->ErrorCode & HAL_CAN_ERROR_BOF) {
+        bus_off_irqs++;
+    }
+    (void)HAL_CAN_ResetError(h);
+}
+
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *h)
+{
+    BaseType_t woken = pdFALSE;
+    canp_frame_t f;
+    while (HAL_CAN_GetRxFifoFillLevel(h, CAN_RX_FIFO0) > 0u) {
+        if (!can_drv_recv(&f)) {
+            break;
+        }
+        if (xQueueSendFromISR(irq_rx_queue, &f, &woken) != pdTRUE) {
+            rx_dropped++;
+        }
+    }
+    portYIELD_FROM_ISR(woken);
+}
+
+static void tx_done(void)
+{
+    BaseType_t woken = pdFALSE;
+    vTaskNotifyGiveFromISR(irq_tx_task, &woken);
+    portYIELD_FROM_ISR(woken);
+}
+
+void HAL_CAN_TxMailbox0CompleteCallback(CAN_HandleTypeDef *h) { (void)h; tx_done(); }
+void HAL_CAN_TxMailbox1CompleteCallback(CAN_HandleTypeDef *h) { (void)h; tx_done(); }
+void HAL_CAN_TxMailbox2CompleteCallback(CAN_HandleTypeDef *h) { (void)h; tx_done(); }
+void HAL_CAN_TxMailbox0AbortCallback(CAN_HandleTypeDef *h) { (void)h; tx_done(); }
+void HAL_CAN_TxMailbox1AbortCallback(CAN_HandleTypeDef *h) { (void)h; tx_done(); }
+void HAL_CAN_TxMailbox2AbortCallback(CAN_HandleTypeDef *h) { (void)h; tx_done(); }
 
 bool can_drv_selftest(uint32_t timeout_ms)
 {

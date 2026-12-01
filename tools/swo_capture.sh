@@ -10,6 +10,9 @@
 # Environment:
 #   OPENOCD=/path/to/openocd   override OpenOCD binary
 #   NO_RESET=1                 attach without resetting (no boot banner)
+#   INJECT_AT_MS=3000          after this many ms of capture, run
+#   INJECT_CMD="mww 0x... 1"   this OpenOCD command (fault injection while
+#                              the target runs, e.g. writing g_debug_fault)
 #
 # TRACECLK and SWO_BAUD must match the firmware (board.h: HCLK 168 MHz,
 # SWO_BAUD 2 MHz). The firmware configures TPIU/ITM itself; OpenOCD only
@@ -54,6 +57,18 @@ mkdir -p "$(dirname "$OUT")"
 rm -f "$OUT"
 TXT="${OUT%.bin}.txt"
 
+TOTAL_MS=$((DURATION * 1000))
+WAIT_CMDS=(-c "sleep $TOTAL_MS")
+if [ -n "${INJECT_CMD:-}" ]; then
+    AT="${INJECT_AT_MS:-1000}"
+    if ! [[ "$AT" =~ ^[0-9]+$ ]] || [ "$AT" -ge "$TOTAL_MS" ]; then
+        echo "error: INJECT_AT_MS must be an integer below ${TOTAL_MS}" >&2
+        exit 2
+    fi
+    echo "swo_capture: at ${AT} ms run: $INJECT_CMD" >&2
+    WAIT_CMDS=(-c "sleep $AT" -c "$INJECT_CMD" -c "sleep $((TOTAL_MS - AT))")
+fi
+
 echo "swo_capture: ${DURATION}s, traceclk=${TRACECLK} swo=${SWO_BAUD} -> $OUT" >&2
 
 "$OPENOCD" "${SCRIPTS_ARGS[@]}" -f board/stm32f4discovery.cfg \
@@ -62,7 +77,7 @@ echo "swo_capture: ${DURATION}s, traceclk=${TRACECLK} swo=${SWO_BAUD} -> $OUT" >
     -c "stm32f4x.tpiu enable" \
     -c "itm port 0 on" \
     -c "$RESET_CMD" \
-    -c "sleep $((DURATION * 1000))" \
+    "${WAIT_CMDS[@]}" \
     -c "stm32f4x.tpiu disable" \
     -c "shutdown"
 

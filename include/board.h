@@ -12,7 +12,7 @@
 
 #include "stm32f4xx_hal.h"
 
-#define FW_VERSION "0.1.0-stage1"
+#define FW_VERSION "0.2.0-rtos"
 
 #ifndef NODE_ID
 #define NODE_ID 1

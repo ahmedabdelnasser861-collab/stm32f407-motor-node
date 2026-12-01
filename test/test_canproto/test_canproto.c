@@ -251,6 +251,22 @@ static void test_u12_bit_timing_invalid(void)
     TEST_ASSERT_FALSE(canp_bit_timing(42000000u, 500000u, 875, NULL));
 }
 
+/* U-13 STATUS frame carries setpoint and actual speed (signed, LE) */
+static void test_u13_status(void)
+{
+    canp_frame_t f = cmd(1, CANP_OP_SET_SPEED, -1500);
+    canp_node_handle(&node, &f, &reply);
+
+    canp_frame_t st;
+    canp_node_status(&node, -742, &st);
+    TEST_ASSERT_EQUAL_HEX32(0x281, st.id);
+    TEST_ASSERT_EQUAL_UINT8(CANP_DLC_STATUS, st.dlc);
+    TEST_ASSERT_EQUAL_INT32(-1500, (int32_t)canp_get_u32(&st.data[0]));
+    TEST_ASSERT_EQUAL_INT32(-742, (int32_t)canp_get_u32(&st.data[4]));
+    TEST_ASSERT_EQUAL_HEX8(0x24, st.data[0]); /* -1500 = 0xFFFFFA24 */
+    TEST_ASSERT_EQUAL_HEX8(0xFF, st.data[3]);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -266,5 +282,6 @@ int main(void)
     RUN_TEST(test_u10_start_keeps_fault);
     RUN_TEST(test_u11_bit_timing);
     RUN_TEST(test_u12_bit_timing_invalid);
+    RUN_TEST(test_u13_status);
     return UNITY_END();
 }

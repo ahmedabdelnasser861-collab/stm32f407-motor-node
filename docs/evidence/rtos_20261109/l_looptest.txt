@@ -1,0 +1,53 @@
+[       1] motor-node fw 0.2.0-rtos node=1 FreeRTOS V10.3.1 [LOOPBACK TEST BUILD]
+[       1] reset cause: PIN
+[       2] clock: src=HSE sysclk=168000000 pclk1=42000000 fpu=on
+[       2] can: 500000 bit/s presc=6 bs1=11 bs2=2 sjw=1 sp=85.7%
+[       3] can: selftest (silent loopback) PASS
+[       4] can: silent-loopback mode, node 1, heartbeat 0x701 + status 0x281 every 100 ms
+[       5] rtos: 7 tasks created, heap free 16200 of 32768 bytes, starting scheduler
+[     306] looptest: start (CAN silent loopback, node 1)
+[     307] cmd PING(0x01) arg=305419896 -> OK value=305419896 set=0 state=READY
+[     307] looptest L-01 PING echo: PASS 0x181 [01 00 78 56 34 12]
+[     308] cmd SET_SPEED(0x02) arg=1500 -> OK value=1500 set=1500 state=RUNNING
+[     308] looptest L-02 SET_SPEED 1500: PASS 0x181 [02 00 DC 05 00 00]
+[    1107] looptest L-03 motor ramp up: PASS (reached=1 after 799 ms, ramp seen=1; want 650..950)
+[    1107] cmd SET_SPEED(0x02) arg=7000 -> OUT_OF_RANGE value=1500 set=1500 state=RUNNING
+[    1107] looptest L-04 SET_SPEED 7000 rejected: PASS 0x181 [02 03 DC 05 00 00]
+[    1108] cmd STOP(0x03) arg=0 -> OK value=0 set=0 state=READY
+[    1108] looptest L-05 STOP: PASS 0x181 [03 00 00 00 00 00]
+[    1907] looptest L-06 motor ramp down: PASS (reached 0 after 799 ms, ramp seen=1)
+[    2906] looptest L-07 heartbeat 0x701: PASS (10 frames, 0 bad, uptime step 100..100 ms, last seq 28)
+[    2907] cmd PING(0x01) arg=0 -> BAD_DLC value=0 set=0 state=READY
+[    2907] looptest L-08 wrong DLC -> BAD_DLC: PASS 0x181 [01 01 00 00 00 00]
+[    2908] cmd ?(0x7E) arg=0 -> BAD_OPCODE value=0 set=0 state=READY
+[    2908] looptest L-09 unknown opcode -> BAD_OPCODE: PASS 0x181 [7E 02 00 00 00 00]
+[    3058] looptest L-10 other node id ignored: PASS
+[    3106] looptest L-11 injected bus-off -> FAULT in heartbeat: PASS (heartbeat [0]=03 [1]=04)
+[    3107] cmd SET_SPEED(0x02) arg=100 -> FAULT value=0 set=0 state=FAULT
+[    3107] looptest L-12 SET_SPEED refused in FAULT: PASS 0x181 [02 04 00 00 00 00]
+[    3108] cmd CLEAR_FAULT(0x04) arg=0 -> OK value=0 set=0 state=READY
+[    3108] looptest L-13 CLEAR_FAULT: PASS 0x181 [04 00 00 00 00 00]
+[    3206] looptest L-14 READY again after CLEAR_FAULT: PASS (heartbeat [0]=01 [1]=00)
+[    3206] looptest: done, 14/14 PASS
+[    5006] status state=READY set=0 act=0 err=0x00 hb_seq=50 cmds=8 bad=4
+[    5006] can tec=0 rec=0 lec=0 boff=0 txdrop=0 txqfull=0 rxdrop=0 logdrop=0
+[    5007] task motor     prio=6 B stack_free=220/256 words cpu=  0.9%
+[    5007] task can_rx    prio=5 B stack_free=220/384 words cpu=  0.0%
+[    5007] task can_tx    prio=5 B stack_free=343/384 words cpu=  0.0%
+[    5007] task heartbeat prio=4 B stack_free=331/384 words cpu=  0.0%
+[    5007] task monitor   prio=3 X stack_free=464/640 words cpu=  0.0%
+[    5007] task looptest  prio=2 R stack_free=262/512 words cpu=  0.0%
+[    5007] task log       prio=1 R stack_free=202/384 words cpu=  0.3%
+[    5007] task IDLE      prio=0 R stack_free=117/128 words cpu= 98.4%
+[    5007] rtos cpu_load=1.6% heap_free=15576 heap_min=15576 hb_period=99971..100027 us
+[   10006] status state=READY set=0 act=0 err=0x00 hb_seq=100 cmds=8 bad=4
+[   10006] can tec=0 rec=0 lec=0 boff=0 txdrop=0 txqfull=0 rxdrop=0 logdrop=0
+[   10007] task motor     prio=6 B stack_free=220/256 words cpu=  0.9%
+[   10007] task can_rx    prio=5 B stack_free=220/384 words cpu=  0.0%
+[   10007] task can_tx    prio=5 B stack_free=343/384 words cpu=  0.0%
+[   10007] task heartbeat prio=4 B stack_free=331/384 words cpu=  0.0%
+[   10007] task monitor   prio=3 X stack_free=464/640 words cpu=  0.1%
+[   10007] task looptest  prio=2 B stack_free=262/512 words cpu=  0.0%
+[   10007] task log       prio=1 R stack_free=202/384 words cpu=  0.1%
+[   10007] task IDLE      prio=0 R stack_free=117/128 words cpu= 98.6%
+[   10007] rtos cpu_load=1.4% heap_free=15576 heap_min=15576 hb_period=99999..100000 us
